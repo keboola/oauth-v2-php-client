@@ -10,6 +10,7 @@ use GuzzleHttp\Psr7\Request;
 use InvalidArgumentException;
 use Keboola\ApiClientBase\ApiClient;
 use Keboola\ApiClientBase\ApiClientOptions;
+use Keboola\ApiClientBase\Auth\RequestAuthenticatorInterface;
 use Keboola\ApiClientBase\Auth\StorageApiTokenAuthenticator;
 use Keboola\ApiClientBase\Json;
 use Keboola\OAuthV2Api\Exception\ClientException;
@@ -31,12 +32,13 @@ class Credentials
 
     /**
      * @param non-empty-string $baseUrl
-     * @param non-empty-string $storageToken
+     * @param non-empty-string|RequestAuthenticatorInterface $storageToken Storage API token, sent as
+     *     `X-StorageApi-Token`, or an authenticator such as `BearerTokenAuthenticator`
      * @param int<0, max> $backoffMaxTries
      */
     public function __construct(
         string $baseUrl,
-        string $storageToken,
+        string|RequestAuthenticatorInterface $storageToken,
         ?LoggerInterface $logger = null,
         int $backoffMaxTries = self::DEFAULT_BACKOFF_MAX_TRIES,
         int $connectTimeout = self::DEFAULT_CONNECT_TIMEOUT,
@@ -46,9 +48,13 @@ class Credentials
     ) {
         Assert::stringNotEmpty($baseUrl, 'Base URL must be a non-empty string');
 
+        $authenticator = $storageToken instanceof RequestAuthenticatorInterface
+            ? $storageToken
+            : new StorageApiTokenAuthenticator($storageToken);
+
         $this->apiClient = new ApiClient(
             $baseUrl,
-            new StorageApiTokenAuthenticator($storageToken),
+            $authenticator,
             new ApiClientOptions(
                 userAgent: $userAgent,
                 backoffMaxTries: $backoffMaxTries,

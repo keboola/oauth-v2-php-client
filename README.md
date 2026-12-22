@@ -30,6 +30,8 @@ $credentials = new Credentials(
 $list = $credentials->listCredentials('keboola.ex-google-drive');
 ```
 
+`Credentials` also accepts an authenticator from `keboola/php-api-client-base` in place of the Storage token, e.g. `new BearerTokenAuthenticator($token, $projectId)`, which sends `Authorization: Bearer` and `X-KBC-ProjectId`.
+
 ### Manager (application token)
 
 ```php
