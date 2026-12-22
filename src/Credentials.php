@@ -15,6 +15,7 @@ use Keboola\ApiClientBase\Auth\StorageApiTokenAuthenticator;
 use Keboola\ApiClientBase\Json;
 use Keboola\OAuthV2Api\Exception\ClientException;
 use Psr\Log\LoggerInterface;
+use SensitiveParameter;
 use Webmozart\Assert\Assert;
 
 class Credentials
@@ -38,6 +39,7 @@ class Credentials
      */
     public function __construct(
         string $baseUrl,
+        #[SensitiveParameter]
         string|RequestAuthenticatorInterface $storageToken,
         ?LoggerInterface $logger = null,
         int $backoffMaxTries = self::DEFAULT_BACKOFF_MAX_TRIES,
